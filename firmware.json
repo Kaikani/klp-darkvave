@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "klpdarkvave",
+  "name": "KLP Darkvave",
+  "author": "Kai Laigo Productions",
+  "license": "MPL-2.0",
+  "tagline": "an EBM and darkwave box for the FM-1",
+  "description": "Seven keys fire seven EBM and darkwave beats, each with its own drum pattern and 16th-note bassline. The twenty keys above play a six-note polyphonic lead over the top, with delay and reverb. The bassline either follows the lowest key held or sits in a root you set. Every beat and every patch is editable on the device.",
+  "tags": ["groovebox", "synth"],
+  "install": "https://github.com/Kaikani/klp-darkvave/releases",
+  "site": "https://github.com/Kaikani/klp-darkvave",
+  "source": "https://github.com/Kaikani/klp-darkvave",
+  "screenshot": "app/docs/img/screen-playing.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "usb-audio-out", "velocity", "pressure", "screen-reader", "companion"]
+  },
+  "credits": "Built on fm1-base and felucca-bsp (MPL-2.0)."
+}
