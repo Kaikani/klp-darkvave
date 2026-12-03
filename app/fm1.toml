@@ -1,0 +1,22 @@
+# KLP Darkvave build settings (tools/build.py)
+name = "KLPDarkvave"
+title = "KLP Darkvave"         # the name people see (firmware.json)
+id_prefix = "FM-1_557"         # checked against the hub's live identity table: free (FM-1_77 is taken by Monodrone and FM1 TONIC)
+usb_manufacturer = "Kai Laigo Productions"
+usb_product = "KLP Darkvave FM-1"
+o2 = []                        # (a separate -O2 DSP unit can be added later)
+words = "words.tsv"
+ble = false                    # off until the full JieLi SDK is available for the radio
+ble_central = false
+companion = true
+# the site
+tagline = "an EBM and darkwave box for the FM-1"
+repo = "https://github.com/Kaikani/klp-darkvave"
+licence = "MPL-2.0"
+credits = "Built on fm1-base and felucca-bsp (MPL-2.0)."
+author = "Kai Laigo Productions"
+description = "Seven keys fire seven EBM and darkwave beats, each with its own drum pattern and 16th-note bassline. The twenty keys above play a six-note polyphonic lead over the top, with delay and reverb. The bassline either follows the lowest key held or sits in a root you set. Every beat and every patch is editable on the device."
+tags = ["groovebox", "synth"]
+install = "https://github.com/Kaikani/klp-darkvave/releases"
+site = "https://github.com/Kaikani/klp-darkvave"
+screenshot = "app/docs/img/screen-playing.png"
