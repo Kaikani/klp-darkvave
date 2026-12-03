@@ -1,0 +1,149 @@
+# KLP EBM in the host simulator: tools/build.py klpebm --host, then
+#   klpebm/build/host/klpebm_host klpebm/tests/basic.txt klpebm/build/host
+wait 600
+expect playing 0
+expect tempo 132
+shot boot.png
+# a trigger key starts its beat
+key 0 down
+wait 50
+key 0 up
+wait 50
+expect playing 1
+expect beat 0
+wait 400
+expect playing 1
+shot playing.png
+# a lead key sounds, and the bassline follows it
+key 10 down
+wait 50
+expect note 63
+expect follow 1
+expect root 39
+key 10 up
+wait 50
+expect note -1
+# the same trigger again stops
+key 0 down
+wait 50
+key 0 up
+wait 50
+expect playing 0
+# the patch editor
+tap EDIT
+wait 200
+shot edit.png
+turn K2 6
+wait 100
+turn PRESET 2
+wait 200
+shot edit-filter.png
+tap EDIT
+wait 200
+# the sequencer
+tap SEQ
+wait 200
+shot seq.png
+key 2 down
+wait 60
+key 2 up
+tap SEL
+wait 100
+turn ALGO 4
+wait 100
+tap ENV
+wait 200
+shot seq-bass.png
+tap REC
+wait 100
+tap HOME
+wait 200
+shot seq-reverted.png
+tap SEQ
+wait 200
+tap FX
+wait 300
+expect fxpage 1
+shot fx.png
+turn K1 10
+wait 100
+expect fxld 20
+turn K4 2
+wait 100
+expect fxdiv 4
+turn PRESET 6
+wait 100
+expect fxfb 47
+turn ALGO -4
+wait 100
+expect fxdamp 32
+shot fx-set.png
+tap PLAY
+wait 900
+expect dlysamples 20045
+shot fx-playing.png
+tap PLAY
+wait 200
+tap FX
+wait 300
+expect fxpage 0
+shot fx-off.png
+wav poly.wav
+peakreset
+key 7 down
+wait 40
+key 10 down
+wait 40
+key 14 down
+wait 40
+key 17 down
+wait 40
+key 21 down
+wait 40
+key 24 down
+wait 300
+expect leadvoices 6
+expect leadheld 6
+expect leadcap 6
+expect peak_db_max -3
+expect peak_db_min -14
+shot poly.png
+key 26 down
+wait 200
+expect leadvoices 6
+expect leadheld 6
+key 7 up
+key 10 up
+key 14 up
+key 17 up
+key 21 up
+key 24 up
+key 26 up
+wait 200
+expect leadheld 0
+wait 2500
+expect leadvoices 0
+wavstop
+peakreset
+key 14 down
+wait 400
+expect peak_db_max -8
+key 14 up
+wait 100
+turn PRESET 4
+wait 300
+key 7 down
+wait 60
+key 10 down
+wait 60
+key 14 down
+wait 300
+expect leadvoices 1
+expect leadheld 1
+key 7 up
+key 10 up
+key 14 up
+wait 2500
+expect leadvoices 0
+turn PRESET -4
+wait 200
