@@ -147,3 +147,10 @@ wait 2500
 expect leadvoices 0
 turn PRESET -4
 wait 200
+
+# a BLE query must not read flash back over the settings in use
+turn K1 25
+wait 300
+expect tempo 157
+wait 300
+expect tempo 157
