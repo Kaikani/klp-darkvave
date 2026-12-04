@@ -913,7 +913,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     dly_n = dn < 64u ? 64u : (dn >= DLY_LEN ? DLY_LEN - 1u : dn);
     bass_step_len = step_len;
 
-    if (lead_cap < NLEAD && plat_cpu_pct() < 55u && ++lead_room > 300u) {
+    if (lead_cap < NLEAD && plat_cpu_pct() < 70u && ++lead_room > 120u) {
         lead_room = 0u;                  /* quiet for a good while: take a voice back */
         lead_cap++;
     }
@@ -1111,15 +1111,19 @@ static void settings_defaults(void)
     set.rsv[0] = set.rsv[1] = 0u;
 }
 
+static uint8_t set_ready;                /* the live settings are in hand; do not reload over them */
+
 static void settings_load(void)
 {
+    set_ready = 1u;
     if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) != (int)sizeof set || set.magic != SET_MAGIC)
         settings_defaults();
 }
 
 int klpebm_ble_off(void)
 {
-    settings_load();
+    if (!set_ready)                      /* asked before app_init: read them; after, use what is live */
+        settings_load();
     return set.ble_off ? 1 : 0;
 }
 
@@ -1128,11 +1132,22 @@ int klpebm_ble_off(void)
 void app_overload(void)
 {
     uint32_t k, pick = 0u, oldest = 0xFFFFFFFFu;
-    if (lead_cap > 2u)
+    if (lead_cap > 3u)
         lead_cap--;
     lead_room = 0u;
-    for (k = 0; k < NLEAD; k++)
-        if (lvs[k].amp.stage && lvs[k].amp.stage != 4u && lvs_age[k] < oldest) {
+    for (k = 0; k < NLEAD; k++)          /* a tail already fading: stopping it frees a whole voice now */
+        if (lvs[k].amp.stage == 4u && lvs_age[k] < oldest) {
+            oldest = lvs_age[k];
+            pick = k;
+        }
+    if (oldest != 0xFFFFFFFFu) {
+        lvs_note[pick] = -1;
+        lvs[pick].amp.stage = 0u;        /* a fade cut short: next to nothing to hear */
+        lvs[pick].flt.stage = 0u;
+        return;
+    }
+    for (k = 0; k < NLEAD; k++)          /* nothing fading, so the oldest held note has to go */
+        if (lvs[k].amp.stage && lvs_age[k] < oldest) {
             oldest = lvs_age[k];
             pick = k;
         }
