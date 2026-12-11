@@ -6,5 +6,7 @@
   ],
   "image": "app/docs/img/screen-playing.png",
   "color": "#E0484A",
-  "sounds": "none"
+  "sounds": "none",
+  "play": "https://kaikani.github.io/klp-darkvave/emu/",
+  "cheat": "https://github.com/Kaikani/klp-darkvave/blob/main/app/docs/cheatsheet.pdf"
 }

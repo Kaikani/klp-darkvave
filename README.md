@@ -27,6 +27,8 @@ A patch with glide runs as a mono lead with last-note priority; a patch without 
 
 ## Install
 
+No FM-1 to hand? [Play it in your browser](https://kaikani.github.io/klp-darkvave/emu/) - the same firmware, compiled to WebAssembly. One page with every control on it: [cheat sheet (PDF)](app/docs/cheatsheet.pdf).
+
 Download the `.fwsc` from [Releases](https://github.com/Kaikani/klp-darkvave/releases) and flash it with
 [M-Flasher](https://github.com/jvitkauskas/m-flasher), or install it from The Firmware Hub.
 
@@ -34,13 +36,12 @@ The firmware identity is `FM-1_557` plus the version, which no other FM-1 firmwa
 
 ## Build
 
-The firmware is built with [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal, which this
-repository expects in `base/`, with its `felucca-bsp` submodule in `base/bsp/`:
+The engine is [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal, with `felucca-bsp` inside
+it; both are carried in `base/` in this repository, so there is nothing else to fetch:
 
-    git clone https://github.com/charlesvestal/fm1-base.git base
-    git -C base checkout 0a31f39f6cf4d263e34debda6ebf03375c799ffb
-    git -C base submodule update --init --depth 1 bsp
-    ./build.sh --release 0.13
+    git clone https://github.com/Kaikani/klp-darkvave
+    cd klp-darkvave
+    ./build.sh --release 0.15
 
 It needs the JieLi `pi32v2` toolchain in `$JIELI_TOOLCHAIN` and the AC79 SDK in `$AC79_SDK`; fm1-base's README
 covers both. `./build.sh` on its own makes a development build, and `base/tools/build.py app --host` builds the
