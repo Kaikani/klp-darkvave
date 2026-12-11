@@ -73,6 +73,13 @@ static const preset_t PRESET[NPRESET] = {
 
 
 
+/* The drum bus drive, and the master's soft knee. */
+#define DRUM_DRIVE 2.5f
+#define DRUM_NORM 1.0135f                /* 1/tanh(DRUM_DRIVE): a lone peak comes through at its own height */
+#define LIM_C 8300000.0f
+#define LIM_T 7000000.0f
+#define LIM_R (LIM_C - LIM_T)
+
 /* --------------------------------------------------------------- drums --- */
 enum { DR_KICK8, DR_KICK9, DR_KICKHARD, DR_SNARE9, DR_CLAP, DR_SNAP,
        DR_HATC, DR_HATO, DR_RIM, DR_ZAP, DR_IMPACT, DR_CRASH, DR_NUM };
@@ -91,9 +98,9 @@ static const ddef_t DRUM[DR_NUM] = {
     /* KICK: f0, f1, drop secs, amp decay secs, drive, click */
     {DT_KICK,   "KICK", 160.0f,  46.0f, 0.035f, 0.30f, 1.4f, 0.10f, 0.95f},
     {DT_KICK,   "KICK", 300.0f,  52.0f, 0.020f, 0.16f, 3.2f, 0.35f, 0.95f},
-    {DT_KICK,   "KICK", 420.0f,  48.0f, 0.012f, 0.11f, 6.0f, 0.55f, 0.95f},
+    {DT_KICK,   "KICK", 600.0f,  47.0f, 0.008f, 0.085f, 9.0f, 0.75f, 0.95f},
     /* SNARE: f1, f2, tone decay, noise decay, noise mix */
-    {DT_SNARE,  "SNR ", 220.0f, 390.0f, 0.05f,  0.20f, 0.75f, 0.0f, 0.70f},
+    {DT_SNARE,  "SNR ", 220.0f, 390.0f, 0.05f,  0.23f, 0.85f, 0.0f, 0.70f},
     {DT_CLAP,   "CLAP", 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.55f},
     {DT_SNAP,   "SNAP", 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.60f},
     /* HAT: decay secs */
@@ -134,21 +141,21 @@ typedef struct { const char *name; pattern_t p; } beat_t;
 /* Seven of Space Cowboy's ninety-six, curated for EBM and darkwave: its drum patterns verbatim, the basslines new. */
 static const beat_t BEAT[NBEATS] = {
     {"DRIVING", {{{DR_KICK9, 100, 0x1111u}, {DR_HATO, 60, 0x4444u},
-                 {DR_CLAP, 80, 0x1010u}, {DR_RIM, 50, 0x4080u}}, 4,
+                 {DR_CLAP, 85, 0x1010u}, {DR_HATC, 26, 0xFFFFu}}, 4,
      {0, 0, 0, 12, 0, 0, 0, 12, 0, 0, 0, 12, 0, 0, 7, 12}}},
-    {"GRINDER", {{{DR_KICKHARD, 100, 0x1111u}, {DR_SNARE9, 95, 0x1010u},
-                 {DR_ZAP, 60, 0x4924u}, {DR_HATC, 35, 0xFFFFu}}, 4,
+    {"GRINDER", {{{DR_KICKHARD, 100, 0x9111u}, {DR_SNARE9, 95, 0x5010u},
+                 {DR_ZAP, 60, 0x4924u}, {DR_HATC, 40, 0xFFFFu}}, 4,
      {0, 0, 12, 0, 0, 0, 12, 0, 0, 0, 10, 0, 0, 0, 12, 0}}},
     {"RIVET", {{{DR_KICKHARD, 100, 0x3333u}, {DR_SNAP, 85, 0x1010u},
-                 {DR_HATC, 42, 0x5555u}}, 3,
+                 {DR_HATC, 32, 0xFFFFu}, {DR_HATO, 45, 0x0808u}}, 4,
      {0, 0, REST, REST, 0, 0, REST, REST, 12, 12, REST, REST, 0, 0, 10, 12}}},
     {"HAMMER", {{{DR_KICKHARD, 100, 0x5555u}, {DR_IMPACT, 85, 0x0101u},
-                 {DR_HATC, 50, 0x4444u}}, 3,
+                 {DR_HATC, 38, 0xAAAAu}, {DR_SNARE9, 90, 0x1010u}}, 4,
      {0, REST, 0, REST, 0, REST, 12, REST, 0, REST, 0, REST, 10, REST, 12, REST}}},
-    {"PRESS", {{{DR_KICKHARD, 100, 0x1249u}, {DR_IMPACT, 90, 0x1010u},
-                 {DR_RIM, 60, 0x4444u}}, 3,
+    {"PRESS", {{{DR_KICKHARD, 100, 0x1249u}, {DR_SNARE9, 100, 0x1010u},
+                 {DR_IMPACT, 80, 0x0001u}, {DR_HATC, 22, 0xFFFFu}}, 4,
      {0, REST, REST, 0, REST, REST, 0, REST, REST, 0, REST, REST, 12, REST, 10, REST}}},
-    {"CORRODE", {{{DR_KICKHARD, 100, 0x0501u}, {DR_SNARE9, 92, 0x1010u},
+    {"CORRODE", {{{DR_KICKHARD, 100, 0x0511u}, {DR_SNARE9, 92, 0x1010u},
                  {DR_CRASH, 60, 0x0001u}, {DR_HATO, 50, 0x4444u}}, 4,
      {0, REST, REST, REST, REST, REST, 0, REST, 12, REST, REST, REST, 10, REST, REST, REST}}},
     {"NIGHTDR", {{{DR_KICK8, 90, 0x1111u}, {DR_RIM, 60, 0x4040u},
@@ -156,7 +163,7 @@ static const beat_t BEAT[NBEATS] = {
      {0, REST, REST, REST, 7, REST, REST, REST, 10, REST, REST, REST, 7, REST, REST, REST}}},
 };
 
-#define SET_MAGIC 0x4B454237u            /* "KEB7" */
+#define SET_MAGIC 0x4B454238u            /* "KEB8": the beats were rewritten, so stored ones are retired */
 typedef struct {
     uint32_t magic;
     uint8_t tempo;                       /* 60..200 BPM */
@@ -482,7 +489,7 @@ static float drum_run(dvoice_t *v)       /* one sample of one drum voice */
         v->env2 *= v->k2;
         s = (0.6f * fm_sin_turns(v->ph[0]) + 0.4f * fm_sin_turns(v->ph[1])) * v->env;
         n = klp_noise();
-        a = 6.2831853f * 1900.0f * DT;
+        a = 6.2831853f * 2600.0f * DT;   /* the snare's noise band, up where it cuts */
         v->bp1 += a * (n - v->bp1);
         v->bp2 += a * (v->bp1 - v->bp2);
         s = fm_tanhf(s * (1.0f - d->e) + (v->bp1 - v->bp2) * 4.0f * v->env2 * d->e);
@@ -957,6 +964,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         for (k = 0; k < NDVOICE; k++)
             if (dv[k].busy)
                 dmix += drum_run(&dv[k]) * dl;
+        /* The drum bus, driven as a group. What makes these records hit is not level but saturation: the kit
+         * slammed through a desk until the hits glue and the body comes up behind the transient. The curve
+         * leaves a peak alone and lifts everything under it, so the loudness arrives without the clipping. */
+        dmix = fm_tanhf(dmix * DRUM_DRIVE) * DRUM_NORM;
         if (bass_gate > 0 && --bass_gate == 0)
             adsr_gate(&bv.amp, 0), adsr_gate(&bv.flt, 0);
         bmix = voice_run(&bv) * bl;
@@ -970,10 +981,12 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             + fx_reverb(lmix * s_lr + dmix * s_dr, room, damp) * 0.75f;
         gain_now += (gain - gain_now) * 0.004f;
         mix *= gain_now;
-        if (mix > 8300000.0f)
-            mix = 8300000.0f;
-        else if (mix < -8300000.0f)
-            mix = -8300000.0f;
+        /* A soft knee rather than the brick wall this used to hit: driven drums reach the ceiling often, and
+         * a hard clip there rasps. Below the threshold nothing is touched. */
+        if (mix > LIM_T)
+            mix = LIM_C - LIM_R * fm_expf((LIM_T - mix) * (1.0f / LIM_R));
+        else if (mix < -LIM_T)
+            mix = LIM_R * fm_expf((LIM_T + mix) * (1.0f / LIM_R)) - LIM_C;
         lr[2 * i] = (int32_t)mix;
         lr[2 * i + 1] = (int32_t)mix;
     }
